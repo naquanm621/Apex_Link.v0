@@ -1,8 +1,7 @@
-import { drizzle } from "drizzle-orm/neon-http";
-import { neon } from "@neondatabase/serverless";
-import * as schema from "./schema"; // Ensure your schema is passed here
+import { Pool } from 'pg'
+import { drizzle } from 'drizzle-orm/node-postgres'
+import * as schema from './schema'
 
-// Use the unpooled URL for stateless neon-http execution
-const sql = neon(process.env.DATABASE_URL_UNPOOLED!);
+export const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+export const db = drizzle({ client: pool, schema })
 
-export const db = drizzle({ client: sql, schema });
