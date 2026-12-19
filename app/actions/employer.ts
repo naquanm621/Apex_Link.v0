@@ -117,7 +117,7 @@ export async function runApplicantRanking(cohortId: number) {
       },
       applicants.map((a) => ({
         applicationId: a.application.id,
-        name: a.candidate.name,
+       
         workHistory: a.profile?.workHistory ?? null,
         education: a.profile?.education ?? null,
         skills: a.profile?.skills ?? null,
