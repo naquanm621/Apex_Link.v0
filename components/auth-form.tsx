@@ -27,7 +27,14 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     setLoading(true)
 
     const { error } = isSignUp
-      ? await authClient.signUp.email({ email, password, name, role })
+      ? await authClient.signUp.email({
+          email,
+          password,
+          name,
+          role,
+          // Where the emailed verification link lands employers afterwards.
+          callbackURL: role === 'employer' ? '/employer' : '/',
+        })
       : await authClient.signIn.email({ email, password })
 
     setLoading(false)
@@ -110,7 +117,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             </>
           )}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">
+              {isSignUp && role === 'employer' ? 'Work email' : 'Email'}
+            </Label>
             <Input
               id="email"
               type="email"
@@ -118,7 +127,16 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
+              aria-describedby={
+                isSignUp && role === 'employer' ? 'email-hint' : undefined
+              }
             />
+            {isSignUp && role === 'employer' && (
+              <p id="email-hint" className="text-xs text-muted-foreground">
+                Use your company address. We&apos;ll email a link to verify it
+                before your employer tools unlock.
+              </p>
+            )}
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="password">Password</Label>
