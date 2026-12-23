@@ -12,6 +12,7 @@ import {
 } from '@/lib/db/schema'
 import { requireRole } from '@/lib/session'
 import { rankApplicants } from '@/lib/ai'
+import { validateRankings } from '@/lib/ranking'
 import { MILESTONE_TEMPLATE } from '@/lib/tracks'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
@@ -124,9 +125,13 @@ export async function runApplicantRanking(cohortId: number) {
       })),
     )
 
-    const validIds = new Set(applicants.map((a) => a.application.id))
+    // Throws (-> "AI ranking failed") unless every applicant got exactly one
+    // unique rank. See lib/ranking.ts.
+    validateRankings(
+      rankings,
+      applicants.map((a) => a.application.id),
+    )
     for (const r of rankings) {
-      if (!validIds.has(r.applicationId)) continue
       await db
         .update(application)
         .set({
