@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "employerStatus" text DEFAULT 'pending' NOT NULL;

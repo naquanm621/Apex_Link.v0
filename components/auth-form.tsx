@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { BetaNotice } from '@/components/beta-notice'
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const router = useRouter()
@@ -133,8 +134,8 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             />
             {isSignUp && role === 'employer' && (
               <p id="email-hint" className="text-xs text-muted-foreground">
-                Use your company address. We&apos;ll email a link to verify it
-                before your employer tools unlock.
+                Use your company address. During the beta, employer accounts
+                are reviewed before cohorts and applicant data unlock.
               </p>
             )}
           </div>
@@ -165,6 +166,8 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
                 : 'Sign in'}
           </Button>
         </form>
+
+        {isSignUp && <BetaNotice className="mt-4" />}
 
         <p className="text-sm text-muted-foreground text-center mt-6">
           {isSignUp ? 'Already have an account? ' : "Don't have an account? "}

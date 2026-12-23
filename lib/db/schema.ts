@@ -18,6 +18,9 @@ export const user = pgTable('user', {
   emailVerified: boolean('emailVerified').notNull().default(false),
   image: text('image'),
   role: text('role').notNull().default('candidate'),
+  // Employers start 'pending' and only an admin can set 'approved' (see
+  // scripts/employer.mjs). Ignored for candidates.
+  employerStatus: text('employerStatus').notNull().default('pending'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })

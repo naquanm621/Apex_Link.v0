@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { redirect } from "next/navigation"
 import { getSessionUser } from "@/lib/session"
+import { BetaNotice } from "@/components/beta-notice"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Zap, Cpu, ShieldCheck, ArrowRight } from "lucide-react"
@@ -43,6 +44,10 @@ export default async function LandingPage() {
           </Button>
         </nav>
       </header>
+
+      <div className="mx-auto max-w-6xl px-6">
+        <BetaNotice />
+      </div>
 
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:py-24">

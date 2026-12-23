@@ -30,21 +30,48 @@ describe('emailDomain', () => {
 })
 
 describe('employerAccess', () => {
-  it('locks a company address until the link is clicked', () => {
-    expect(employerAccess({ email: 'h@acme.com', emailVerified: false })).toBe(
-      'unverified',
-    )
+  const OFF = { requireEmailVerification: false }
+  const ON = { requireEmailVerification: true }
+  const company = (emailVerified: boolean, employerStatus: string) => ({
+    email: 'h@acme.com',
+    emailVerified,
+    employerStatus,
   })
 
-  it('unlocks a verified company address', () => {
-    expect(employerAccess({ email: 'h@acme.com', emailVerified: true })).toBe(
-      'verified',
-    )
+  describe('beta mode (email verification off)', () => {
+    it('keeps a new employer pending until an admin approves', () => {
+      expect(employerAccess(company(false, 'pending'), OFF)).toBe('pending')
+    })
+
+    it('unlocks an approved employer without email verification', () => {
+      expect(employerAccess(company(false, 'approved'), OFF)).toBe('approved')
+    })
+
+    it('treats any unknown status as pending, not approved', () => {
+      expect(employerAccess(company(true, 'APPROVED '), OFF)).toBe('pending')
+    })
   })
 
-  it('never unlocks a personal address, even if verified', () => {
+  describe('email verification on', () => {
+    it('requires the email link even when approved', () => {
+      expect(employerAccess(company(false, 'approved'), ON)).toBe('unverified')
+    })
+
+    it('still requires approval after the email link', () => {
+      expect(employerAccess(company(true, 'pending'), ON)).toBe('pending')
+    })
+
+    it('unlocks when verified and approved', () => {
+      expect(employerAccess(company(true, 'approved'), ON)).toBe('approved')
+    })
+  })
+
+  it('never unlocks a personal address, even if approved and verified', () => {
     expect(
-      employerAccess({ email: 'h@gmail.com', emailVerified: true }),
+      employerAccess(
+        { email: 'h@gmail.com', emailVerified: true, employerStatus: 'approved' },
+        ON,
+      ),
     ).toBe('personal-domain')
   })
 })

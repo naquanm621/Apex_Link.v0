@@ -2,7 +2,10 @@ import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { pool } from '@/lib/db'
 import { sendEmail } from '@/lib/email'
-import { isCompanyEmail } from '@/lib/employer-verification'
+import {
+  emailVerificationRequired,
+  isCompanyEmail,
+} from '@/lib/employer-verification'
 
 export const auth = betterAuth({
   database: pool,
@@ -17,11 +20,12 @@ export const auth = betterAuth({
     enabled: true,
     autoSignIn: true,
   },
-  // Employers must prove they control a company inbox before any employer
-  // page or action unlocks (enforced in lib/session.ts). Candidates are not
-  // sent a verification email.
+  // Optional second check for employers: prove they control the company
+  // inbox. Off until ApexLink has a sending domain; turn on with
+  // REQUIRE_EMPLOYER_EMAIL_VERIFICATION=true. Enforced in lib/session.ts.
+  // Candidates are never sent a verification email.
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: emailVerificationRequired(),
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       const role = (user as { role?: string }).role
@@ -44,6 +48,13 @@ export const auth = betterAuth({
         defaultValue: 'candidate',
         input: true,
       },
+      // 'pending' | 'approved'. input: false means sign-up and update-user
+      // requests can't set it; only an admin can (scripts/employer.mjs).
+      employerStatus: {
+        type: 'string',
+        defaultValue: 'pending',
+        input: false,
+      },
     },
   },
   databaseHooks: {
@@ -60,7 +71,8 @@ export const auth = betterAuth({
                 'Employer accounts need a company email address (not Gmail, Yahoo, Outlook, etc.).',
             })
           }
-          return { data: { ...user, role } }
+          // Always start pending, whatever the request contained.
+          return { data: { ...user, role, employerStatus: 'pending' } }
         },
       },
       update: {
@@ -70,7 +82,7 @@ export const auth = betterAuth({
         // (better-auth/dist/db/with-hooks.mjs), so omitting `role` from the
         // return value would not remove it.
         before: async (data) => {
-          if ('role' in data) {
+          if ('role' in data || 'employerStatus' in data) {
             throw new APIError('FORBIDDEN', {
               message: 'Account role cannot be changed.',
             })

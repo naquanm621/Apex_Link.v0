@@ -1,5 +1,7 @@
 # ApexLink
 
+> **Beta MVP.** Features may change and data may be reset. See `/terms`.
+
 An employer-sponsored certification and placement platform for tech-driven
 skilled trades ("smart trades"): EV charging, data centers, solar and battery
 storage, building automation, fiber, robotics, wind and smart grid.
@@ -46,13 +48,19 @@ Zod schema, and `lib/ranking.ts` then rejects any ranking that invents an
 applicant, skips one, ranks one twice, or gives two applicants the same rank.
 A bad ranking is never partly saved; the employer is asked to retry.
 
-**Employers must prove they work somewhere.** Choosing "employer" at sign-up
-only records intent. Employer accounts require a company email domain (Gmail,
-Yahoo, Outlook and the like are refused) and stay locked until the emailed
-verification link is clicked. The gate lives in `requireRole('employer')`
+**Employers are approved by a person.** Choosing "employer" at sign-up only
+records intent. Employer accounts need a company email domain (Gmail, Yahoo,
+Outlook and the like are refused) and start as `pending`. Only an admin can
+approve them (`pnpm employer approve <email>`); the field can't be set from
+sign-up or profile updates. The gate lives in `requireRole('employer')`
 (`lib/session.ts`), which every employer page and server action calls, so it
 can't be skipped by calling an action directly. Roles can't be changed after
 sign-up (`lib/auth.ts`).
+
+Emailed verification of the company inbox is built in but switched off for
+the beta, because it needs a sending domain. Setting
+`REQUIRE_EMPLOYER_EMAIL_VERIFICATION=true` turns it on as an extra check on
+top of approval, with no code changes.
 
 **Ownership checks on every employer action.** Each server action confirms
 the signed-in employer owns the cohort or application before reading or
@@ -69,9 +77,15 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Open http://localhost:3000. Without `RESEND_API_KEY`, verification emails are
-printed in the terminal running `pnpm dev`; open that link to verify an
-employer. The AI features need `AI_GATEWAY_API_KEY` locally.
+Open http://localhost:3000. New employer accounts wait for approval:
+
+```bash
+pnpm employer list                       # employers and their status
+pnpm employer approve hiring@company.com # unlock one
+pnpm employer revoke hiring@company.com  # lock it again
+```
+
+The AI features need `AI_GATEWAY_API_KEY` locally.
 
 ## Checks
 

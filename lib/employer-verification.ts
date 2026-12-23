@@ -1,9 +1,10 @@
 // Rules for who may act as an employer.
 //
 // Picking "employer" at sign-up only records intent. Employer pages and
-// server actions stay locked until the account proves it controls an inbox
-// at a company domain (it clicked the verification link we emailed). This
-// file has no framework imports so the rules can be unit-tested directly.
+// server actions stay locked until an admin approves the account and, when
+// REQUIRE_EMPLOYER_EMAIL_VERIFICATION is on, until the account has clicked
+// the verification link sent to its company inbox. This file has no
+// framework imports so the rules can be unit-tested directly.
 
 // Free / personal mailbox providers. Anyone can create an address here, so
 // owning one proves nothing about working for a company.
@@ -52,14 +53,22 @@ export function isCompanyEmail(email: string): boolean {
 }
 
 export type EmployerAccess =
-  | 'verified' // company domain + inbox ownership proven
-  | 'unverified' // company domain, but the link has not been clicked yet
-  | 'personal-domain' // can never be verified with this address
+  | 'approved' // all checks passed: employer tools unlocked
+  | 'pending' // waiting for an admin to approve the account
+  | 'unverified' // verification is on and the email link hasn't been clicked
+  | 'personal-domain' // can never be approved with this address
 
-export function employerAccess(user: {
-  email: string
-  emailVerified: boolean
-}): EmployerAccess {
+export function employerAccess(
+  user: { email: string; emailVerified: boolean; employerStatus: string },
+  options: { requireEmailVerification: boolean },
+): EmployerAccess {
   if (!isCompanyEmail(user.email)) return 'personal-domain'
-  return user.emailVerified ? 'verified' : 'unverified'
+  if (options.requireEmailVerification && !user.emailVerified) return 'unverified'
+  return user.employerStatus === 'approved' ? 'approved' : 'pending'
+}
+
+// Off until ApexLink has its own sending domain. Turn on by setting
+// REQUIRE_EMPLOYER_EMAIL_VERIFICATION=true (and RESEND_API_KEY).
+export function emailVerificationRequired(): boolean {
+  return process.env.REQUIRE_EMPLOYER_EMAIL_VERIFICATION === 'true'
 }
