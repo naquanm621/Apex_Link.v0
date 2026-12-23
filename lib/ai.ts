@@ -79,7 +79,6 @@ export async function rankApplicants(
   cohort: { title: string; trackName: string; description: string; requirements: string | null },
   applicants: {
     applicationId: number
-
     workHistory: string | null
     education: string | null
     skills: string | null
@@ -98,7 +97,7 @@ Requirements: ${cohort.requirements || 'None specified'}
 Applicants:
 ${applicants
   .map(
-    (a) => `- applicationId ${a.applicationId}: 
+    (a) => `- applicationId ${a.applicationId}
   Work history: ${a.workHistory || 'Not provided'}
   Education: ${a.education || 'Not provided'}
   Skills: ${a.skills || 'Not provided'}
